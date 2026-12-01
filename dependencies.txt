@@ -1,0 +1,57 @@
+Hardware Performance Monitor - Dependencies
+============================================
+
+Platform
+--------
+- Windows 10/11 (the WMI client uses Windows-only COM/WMI APIs)
+
+
+C++ WMI Client (wmi/)
+---------------------
+Toolchain:
+- CMake >= 3.20
+- A C++20 compiler for Windows (MSVC / Visual Studio Build Tools, as used via CLion)
+- Windows SDK (provides Wbemidl.h, comdef.h, OleAuto.h, wrl/client.h)
+
+System libraries linked (from the Windows SDK):
+- wbemuuid
+- ole32
+- oleaut32
+
+
+Python Backend (backend/)
+-------------------------
+- Python 3.10+ (developed on Python 3.14)
+
+Third-party packages (pip install flask pandas pwinput):
+- flask      - REST API used by the React frontend (api.py)
+- pandas     - table display in the CLI menu (main.py)
+- pwinput    - masked password input in the CLI menu (main.py)
+
+Standard library (no install needed):
+- sqlite3, json, datetime, pathlib
+
+Database:
+- SQLite database file at data/hardware_perf.db
+
+
+React Frontend (frontend/)
+--------------------------
+- Node.js 20+ and npm (developed on Node 24)
+- Install with: cd frontend && npm install
+
+Runtime dependencies:
+- react             ^19.2.5
+- react-dom         ^19.2.5
+- react-router-dom  ^7.14.2
+
+Dev dependencies:
+- vite                         ^8.0.10
+- @vitejs/plugin-react         ^6.0.1
+- eslint                       ^10.2.1
+- @eslint/js                   ^10.0.1
+- eslint-plugin-react-hooks    ^7.1.1
+- eslint-plugin-react-refresh  ^0.5.2
+- globals                      ^17.5.0
+- @types/react                 ^19.2.14
+- @types/react-dom             ^19.2.3
