@@ -3,17 +3,7 @@ import pandas as pd
 import pwinput
 from datetime import datetime
 
-# functions to take in paramaters instead of input.
-# This way, once we implement the GUI, we can just pass the paramaters to the functions.
-# This will also make the code more modular and easier to maintain.
-# Also, add error handling to all functions.
-# This way, if the user enters an invalid input, the program will not crash.
-# Also, add validation to all inputs.
-# This way, the program will not accept invalid inputs.
-# Also, add logging to all functions.
-# This way, we can log all the actions of the user.
-# Also, add a way to exit the program.
-# This way, the user can exit the program by pressing a button.
+""" NOTE: Old command line version, replaced by frontend; Disfunctional. """
 
 
 # Function to allow user create a new account.

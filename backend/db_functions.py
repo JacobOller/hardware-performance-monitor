@@ -2,6 +2,7 @@
 # The functions are called by the API endpoints in the api.py file. These endpoints are then called by the frontend.
 
 from datetime import datetime
+from auth import hash_password, verify_password
 
 
 # Function to allow user create a new account.
@@ -10,16 +11,15 @@ def db_create_account(conn, email, username, password):
     # Strip the email, username, and password to remove any whitespace.
     email = (email or "").strip()
     username = (username or "").strip()
-    if password is None:
-        password = ""
-    else:
-        password = password.strip()
+    password = (password or "").strip()
     # If any of the inputs are empty, then return False and the error message.
     if not email or not username or not password:
         return (False, "email, username, and password are required")
 
-    curr = conn.cursor()
+    # Hash the password to store.
+    hashed_pw = hash_password(password)
 
+    curr = conn.cursor()
     # Check if the email already exists in the database.
     curr.execute(
         '''
@@ -52,7 +52,7 @@ def db_create_account(conn, email, username, password):
         INSERT INTO User (Username, Password, Email, Created_Date)
         VALUES (?, ?, ?, ?)
         ''',
-        (username, password, email, timestamp),
+        (username, hashed_pw, email, timestamp),
     )
     conn.commit()
     return (True, username)
@@ -83,18 +83,15 @@ def db_login(conn, username, password):
     if not curr.fetchone():
         return (False, "User not found.")
 
-    # Check if the password is correct.
+    # Check if the provided password matches the hashed password.
     curr.execute(
-        '''
-        SELECT * FROM User
-        WHERE Username = ? AND Password = ?
-        ''',
-        (username, password),
-    )
-    if not curr.fetchone():
-        return (False, "Incorrect password.")
+        ' SELECT Password FROM User WHERE Username = ?', (username,))
+    hashed_pw = curr.fetchone()
 
-    return (True, username)
+    if verify_password(hashed_pw, password):
+        return (True, username)
+    else:
+        return (False, "provided password is not correct")
 
 
 # Function to read user info, including username, email, and bio.
@@ -140,12 +137,14 @@ def db_update_user_info(conn, username, email = None, password = None):
     
     # If the password is provided, then update the password of the user.
     if password:
+        # First hash the password.
+        hashed_pw = hash_password(password)
         curr.execute(
             '''
             UPDATE User
             SET Password = ?
             WHERE Username = ?
-            ''', (password, username)
+            ''', (hashed_pw, username)
         )
         conn.commit()
 
