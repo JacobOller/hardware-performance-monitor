@@ -37,7 +37,7 @@ int main() {
     // Query each property; WmiManager stores the results for the getters used below.
     for (const WmiManager::DataType type : retrievals) {
         HRESULT hr = wm.retrieve_static_data(type);
-        if (FAILED(hr)) {}
+        if (FAILED(hr)) {
         std::cerr << "Error 0x" << std::hex << hr << std::dec << ": "
           << std::system_category().message(hr) << std::endl;
     }
