@@ -4,7 +4,8 @@ project(final_project_jollerhe1)
 set(CMAKE_CXX_STANDARD 20)
 
 add_executable(final_project_jollerhe1 main.cpp
-        WmiManager.cpp)
+        WmiManager.cpp
+        hardware_json.cpp)
 
 target_link_libraries(final_project_jollerhe1 PRIVATE
         wbemuuid

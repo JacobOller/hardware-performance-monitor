@@ -13,10 +13,10 @@ def hash_password(password):
     return ph.hash(password) # hash
 
 
-def verify_password(password, hash):
+def verify_password(hash, password):
     """ Verifies a provided password against the stored hash
     @return True if the hash matches, False is an exception is raised """
-    
+
     ph = PasswordHasher()
     try:
         ph.verify(hash, password)

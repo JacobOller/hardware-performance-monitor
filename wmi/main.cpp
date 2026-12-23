@@ -1,26 +1,46 @@
+/**
+ * Entry point for the WMI hardware client.
+ * Collects this PC's hardware info through WmiManager, then prints it as JSON
+ * (to paste into the UI at signup) and as a readable summary.
+ */
+
 #include "WmiManager.h"
 #include "hardware_json.h"
 #include <iostream>
 #include <string>
+#include <array>
 using std::cout, std::endl;
 
 
-int main() {
-    HRESULT hr;
-    WmiManager wm;
-    wm.initialize();
+// Number of items in the retrievals array in main(); update both together.
+constexpr std::size_t num_data_types = 11;
 
-    hr = wm.retrieve_static_data(WmiManager::DataType::CPU_CORES);
-    hr = wm.retrieve_static_data(WmiManager::DataType::CPU_NAME);
-    hr = wm.retrieve_static_data(WmiManager::DataType::CPU_MAX_CLOCK_SPEED);
-    hr = wm.retrieve_static_data(WmiManager::DataType::CPU_DESCRIPTION);
-    hr = wm.retrieve_static_data(WmiManager::DataType::CPU_ARCHITECTURE);
-    hr = wm.retrieve_static_data(WmiManager::DataType::GPU_DESCRIPTION);
-    hr = wm.retrieve_static_data(WmiManager::DataType::RAM_MAX_SPEED);
-    hr = wm.retrieve_static_data(WmiManager::DataType::RAM_DESCRIPTION);
-    hr = wm.retrieve_static_data(WmiManager::DataType::DEVICE_NAME);
-    hr = wm.retrieve_static_data(WmiManager::DataType::OS_CAPTION);
-    hr = wm.retrieve_static_data(WmiManager::DataType::GPU_NAME);
+int main() {
+    WmiManager wm;
+    HRESULT hr = wm.initialize();
+    if (FAILED(hr)) {
+        std::cerr << "Failed to initialize WMI. Error 0x" << std::hex << hr
+        << std::dec << ": " << std::system_category().message(hr) << std::endl;
+        return 1;
+    }
+    
+    // Static hardware properties to query from WMI.
+    const std::array<WmiManager::DataType, num_data_types> retrievals = {
+        WmiManager::DataType::CPU_CORES, WmiManager::DataType::CPU_NAME,
+        WmiManager::DataType::CPU_MAX_CLOCK_SPEED, WmiManager::DataType::CPU_DESCRIPTION,
+        WmiManager::DataType::CPU_ARCHITECTURE, WmiManager::DataType::GPU_NAME,
+        WmiManager::DataType::GPU_DESCRIPTION, WmiManager::DataType::RAM_MAX_SPEED,
+        WmiManager::DataType::RAM_DESCRIPTION, WmiManager::DataType::DEVICE_NAME,
+        WmiManager::DataType::OS_CAPTION
+    };
+    
+    // Query each property; WmiManager stores the results for the getters used below.
+    for (const WmiManager::DataType type : retrievals) {
+        HRESULT hr = wm.retrieve_static_data(type);
+        if (FAILED(hr)) {}
+        std::cerr << "Error 0x" << std::hex << hr << std::dec << ": "
+          << std::system_category().message(hr) << std::endl;
+    }
     wm.update_live_usage_metrics();
 
     // JSON format of the device info; not yet implemented automatic transfer into database,

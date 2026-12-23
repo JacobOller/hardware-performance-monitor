@@ -86,7 +86,7 @@ def db_login(conn, username, password):
     # Check if the provided password matches the hashed password.
     curr.execute(
         ' SELECT Password FROM User WHERE Username = ?', (username,))
-    hashed_pw = curr.fetchone()
+    hashed_pw = curr.fetchone()[0]
 
     if verify_password(hashed_pw, password):
         return (True, username)
@@ -158,12 +158,21 @@ def db_delete_user_account(conn, username, password, confirmation = None):
 
     # If the user confirms the deletion, then delete the user account.
     if confirmation:
-        curr.execute(
-            '''
-            DELETE FROM User
-            WHERE Username = ? AND Password = ?
-            ''', (username, password)
-        )
+        # Passwords are stored hashed, so verify against the hash instead of comparing in SQL.
+        # Strip to match how the password is handled at signup and login.
+        curr.execute('SELECT User_ID, Password FROM User WHERE Username = ?', (username,))
+        user = curr.fetchone()
+        if not user or not verify_password(user[1], (password or "").strip()):
+            return False
+        user_id = user[0]
+
+        # Delete the user's devices too. SQLite can reuse a deleted User_ID,
+        # so leftover devices would show up under the next account created.
+        user_devices = 'SELECT Device_ID FROM Device WHERE User_ID = ?'
+        curr.execute(f'DELETE FROM Component WHERE Device_ID IN ({user_devices})', (user_id,))
+        curr.execute(f'DELETE FROM Log WHERE Device_ID IN ({user_devices})', (user_id,))
+        curr.execute('DELETE FROM Device WHERE User_ID = ?', (user_id,))
+        curr.execute('DELETE FROM User WHERE User_ID = ?', (user_id,))
         conn.commit()
         return True
     
@@ -338,10 +347,10 @@ def db_delete_device(conn, username, device_name, confirmation):
         ''', (username, device_name)
     )
     db_device = curr.fetchone()
-    device_id = db_device[0]
     # If the device does not exist, return False.
     if not db_device:
         return False
+    device_id = db_device[0]
     
     # If the user confirms the deletion, then delete the device and the components.
     if confirmation:
