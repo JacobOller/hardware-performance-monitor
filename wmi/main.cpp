@@ -40,8 +40,9 @@ int main() {
         if (FAILED(hr)) {
         std::cerr << "Error 0x" << std::hex << hr << std::dec << ": "
           << std::system_category().message(hr) << std::endl;
+        }
     }
-    wm.update_live_usage_metrics();
+    wm.update_live_usage_metrics(); // Updates frontend
 
     // JSON format of the device info; not yet implemented automatic transfer into database,
     // so the user must copy and paste this info into the ui when creating an account.
