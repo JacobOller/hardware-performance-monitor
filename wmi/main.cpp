@@ -12,10 +12,10 @@
 using std::cout, std::endl;
 
 
-// Number of items in the retrievals array in main(); update both together.
-constexpr std::size_t num_data_types = 11;
+constexpr std::size_t num_data_types = 11; // Number of items in the retrievals array
+constexpr DWORD live_interval_ms = 2000; // Sleep time for live_interval in ms
 
-int main() {
+int main(int argc, char* argv[]) {
     WmiManager wm;
     HRESULT hr = wm.initialize();
     if (FAILED(hr)) {
@@ -23,7 +23,7 @@ int main() {
         << std::dec << ": " << std::system_category().message(hr) << std::endl;
         return 1;
     }
-    
+    const bool live = argc > 1 && std::string(argv[1]) == "--live"; 
     // Static hardware properties to query from WMI.
     const std::array<WmiManager::DataType, num_data_types> retrievals = {
         WmiManager::DataType::CPU_CORES, WmiManager::DataType::CPU_NAME,
@@ -34,12 +34,24 @@ int main() {
         WmiManager::DataType::OS_CAPTION
     };
     
+    while (live) {
+        // update usage, check hr, print the usage JSON, sleep 2 seconds
+        hr = wm.update_live_usage_metrics();
+        if (FAILED(hr)) {
+            std::cerr << "Error 0x" << std::hex << hr << std::dec << ": "
+             << std::system_category().message(hr) << std::endl;
+        }
+        cout << "Approximate CPU usage: " << wm.get_cpu_usage_percent() << " %" << endl;
+        cout << "Approximate RAM usage: " << wm.get_ram_usage_percent() << " %" << endl;
+        Sleep(live_interval_ms);
+    }
+
     // Query each property; WmiManager stores the results for the getters used below.
     for (const WmiManager::DataType type : retrievals) {
         HRESULT hr = wm.retrieve_static_data(type);
         if (FAILED(hr)) {
-        std::cerr << "Error 0x" << std::hex << hr << std::dec << ": "
-          << std::system_category().message(hr) << std::endl;
+            std::cerr << "Error 0x" << std::hex << hr << std::dec << ": "
+             << std::system_category().message(hr) << std::endl;
         }
     }
     wm.update_live_usage_metrics(); // Updates frontend
