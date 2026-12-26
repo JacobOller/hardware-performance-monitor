@@ -100,7 +100,7 @@ HRESULT WmiManager::connect_wmi() {
         return hr;      // Program has failed.
     }
 
-    std::cout << "Connected to WMI" << std::endl;
+    std::cerr << "Connected to WMI" << std::endl;
 
     // Set security levels on the proxy.
     // Set the proxy so that impersonation of the client occurs.
@@ -177,6 +177,9 @@ std::string WmiManager::get_ram_description() const {
 float WmiManager::get_cpu_usage_percent() const {
     return this->cpu_usage_percent;
 }
+float WmiManager::get_gpu_usage_percent() const {
+    return this->gpu_usage_percent;
+}
 float WmiManager::get_ram_usage_percent() const {
     return this->ram_usage_percent;
 }
@@ -189,7 +192,6 @@ std::string WmiManager::get_os_caption() const {
 
 /**
  * Queries the CPU usage percentage from WMI.
- * This is 
  */
 HRESULT WmiManager::query_cpu_usage_percent_wmi() {
     this->cpu_usage_percent = 0.f;
@@ -244,8 +246,64 @@ HRESULT WmiManager::query_cpu_usage_percent_wmi() {
     return S_OK;
 }
 
-
-// TODO: copy the window into the right, then just copy above function and replace with ram instead of cpu.
+/**
+ * Queries the GPU usage percentage from WMI.
+ */
+HRESULT WmiManager::query_gpu_usage_percent_wmi() {
+    this->gpu_usage_percent = 0.f;
+    IEnumWbemClassObject *pEnum = NULL;
+    HRESULT hr = pSvc->ExecQuery(
+        bstr_t("WQL"),
+        bstr_t(L"SELECT UtilizationPercentage "
+               L"FROM Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine "
+               L"WHERE Name LIKE '%engtype_3D'"),
+        WBEM_FLAG_RETURN_IMMEDIATELY | WBEM_FLAG_FORWARD_ONLY,
+        NULL,
+        &pEnum);
+    if (FAILED(hr)) {
+        return hr;
+    }
+    // Get the next result from the query (GPU returns multiple results).
+    IWbemClassObject *pObj = NULL;
+    ULONG uTotal = 0;
+    double total = 0.0;
+    while (true) {
+        hr = pEnum->Next(5000, 1, &pObj, &uTotal);
+        if (FAILED(hr)) {
+            pEnum->Release();
+            return hr;
+        }
+        if (uTotal == 0) {
+            if (pObj != nullptr) {
+                pObj->Release();
+            }
+            break; // Nothing more to query
+        }
+        VARIANT pVal;
+        VariantInit(&pVal);
+        hr = pObj->Get(L"UtilizationPercentage", 0, &pVal, 0, 0);
+        if (FAILED(hr)) {
+            VariantClear(&pVal);
+            pObj->Release();
+            pEnum->Release();
+            return hr;
+        }
+        total += variant_to_double(pVal);
+        VariantClear(&pVal);
+        pObj->Release();
+        pObj = NULL;
+    }
+    
+    if (total > 100.0) {
+        total = 100.0;
+    }
+    this->gpu_usage_percent = static_cast<float>(total);
+    pEnum->Release();
+    return S_OK;
+}
+/**
+ * Queries the RAM usage percentage from WMI.
+ */
 HRESULT WmiManager::query_ram_usage_percent_wmi() {
     this->ram_usage_percent = 0.f;
     IEnumWbemClassObject *pEnum = NULL;
@@ -315,6 +373,11 @@ HRESULT WmiManager::update_live_usage_metrics() {
     HRESULT hr = query_cpu_usage_percent_wmi();
     if (FAILED(hr)) {
         return hr;
+    }
+    hr = query_gpu_usage_percent_wmi();
+    if (FAILED(hr)) {
+        std::cerr << "GPU usage unavailable. Error 0x" << 
+        std::hex << hr << std::dec << std::endl;
     }
     return query_ram_usage_percent_wmi();
 }

@@ -45,7 +45,7 @@ std::string non_empty(const std::string& s) {
 
 } // namespace
 
-std::string wmi_snapshot_to_json(const WmiManager& wm) {
+std::string static_snapshot_to_json(const WmiManager& wm) {
     const std::string cpu_model = non_empty(wm.get_cpu_name());
     std::string gpu_model = wm.get_gpu_name();
     if (gpu_model.empty()) {
@@ -78,6 +78,19 @@ std::string wmi_snapshot_to_json(const WmiManager& wm) {
       << "}],"
       << "\"usage\":{"
       << "\"cpu_percent\":" << wm.get_cpu_usage_percent() << ','
+      << "\"ram_percent\":" << wm.get_ram_usage_percent() << "}"
+      << '}';
+    return o.str();
+}
+
+std::string usage_to_json(const WmiManager& wm) {
+    std::ostringstream o;
+    o << std::fixed << std::setprecision(2);
+
+    o << '{'
+      << "\"usage\":{"
+      << "\"cpu_percent\":" << wm.get_cpu_usage_percent() << ','
+      << "\"gpu_percent\":" << wm.get_gpu_usage_percent() << ','
       << "\"ram_percent\":" << wm.get_ram_usage_percent() << "}"
       << '}';
     return o.str();

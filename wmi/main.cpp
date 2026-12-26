@@ -41,8 +41,7 @@ int main(int argc, char* argv[]) {
             std::cerr << "Error 0x" << std::hex << hr << std::dec << ": "
              << std::system_category().message(hr) << std::endl;
         }
-        cout << "Approximate CPU usage: " << wm.get_cpu_usage_percent() << " %" << endl;
-        cout << "Approximate RAM usage: " << wm.get_ram_usage_percent() << " %" << endl;
+        cout << usage_to_json(wm) << endl;
         Sleep(live_interval_ms);
     }
 
@@ -59,7 +58,7 @@ int main(int argc, char* argv[]) {
     // JSON format of the device info; not yet implemented automatic transfer into database,
     // so the user must copy and paste this info into the ui when creating an account.
     cout << "JSON FORMAT OF DEVICE INFO: COPY AND PASTE" << endl << endl;
-    cout << wmi_snapshot_to_json(wm) << endl << endl;
+    cout << static_snapshot_to_json(wm) << endl << endl;
 
     cout << "---------- RESULTS ----------" << endl;
     cout << "This CPU has " << wm.get_physical_cpu_cores() << " physical cores." << endl;

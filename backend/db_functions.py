@@ -2,6 +2,7 @@
 # The functions are called by the API endpoints in the api.py file. These endpoints are then called by the frontend.
 
 from datetime import datetime
+import sqlite3
 from auth import hash_password, verify_password
 
 
@@ -376,3 +377,39 @@ def db_delete_device(conn, username, device_name, confirmation):
     
     # If the user does not confirm the deletion, return False.
     return False
+
+
+def db_log_usage(conn, username, device_name, cpu, gpu, ram):
+    curr = conn.cursor()
+
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    curr.execute(
+        '''
+        SELECT * FROM Device
+        WHERE User_ID = (
+            SELECT User_ID
+            FROM User
+            WHERE Username = ?
+        ) AND Device_Name = ?
+        ''', (username, device_name)
+    )
+    db_device = curr.fetchone()
+    # If the device does not exist, return False.
+    if not db_device:
+        return False
+    device_id = db_device[0]
+
+    try:
+        curr.execute(
+            '''
+            INSERT INTO Log (CPU_Usage, GPU_Usage, 
+            RAM_Usage, Time_Stamp, Device_ID)
+            VALUES (?, ?, ?, ?, ?)
+            ''', (cpu, gpu, ram, timestamp, device_id)
+        )
+        conn.commit()
+    except sqlite3.Error as e:
+        conn.rollback()
+        print(f"Failed to save usage: {e}")
+        return False
+    return True

@@ -35,7 +35,7 @@ def create_account():
     if not str(email).strip() or not str(username).strip() or password == "":
         return jsonify({"error": "email, username, and password are required"}), 400
 
-    # Optional WMI snapshot — only validated when present (saved once at signup).
+    # Optional WMI snapshot: only validated when present (saved once at signup).
     if hardware is not None and not static_inserts.hardware_format_checker(hardware):
         return jsonify({"error": "hardware must match device/components format from WMI JSON"}), 400
 
@@ -298,6 +298,30 @@ def delete_device():
     # If the device is deleted, return 200 OK.
     return jsonify({"message": "Device deleted successfully"}), 200
 
+
+@app.post("/api/log-usage")
+def log_usage():
+    data = request.get_json(silent=True) or {}
+    username = data.get("username")
+    device_name = data.get("device_name")
+    usage = data.get("usage") or {}
+    cpu = usage.get("cpu_percent")
+    ram = usage.get("ram_percent")
+    gpu = usage.get("gpu_percent")
+
+    if not username or not device_name or cpu is None or ram is None:
+        return jsonify({"error": "username, device_name, and "
+        "usage are required."}), 400
+
+    conn = get_db_connection()
+    try:
+        ok = db.db_log_usage(conn, username, device_name, cpu, gpu, ram)
+    finally:
+        conn.close()
+
+    if not ok:
+        return jsonify({"error": "Device not found"}), 404
+    return jsonify({"message": "Usage saved"}), 201
 
 if __name__ == "__main__":
     app.run(port=5000, debug=True)

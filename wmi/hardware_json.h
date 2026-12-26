@@ -12,6 +12,12 @@ class WmiManager;
  * JSON: { "device": { device_name, os_type }, "components": [ { category, model_name, max_value }, ... ], "usage": { ... } }.
  * device / components match your Device and Component columns (ids come from the database).
  */
-std::string wmi_snapshot_to_json(const WmiManager& wm);
+std::string static_snapshot_to_json(const WmiManager& wm);
+
+/**
+ * JSON: { "cpu_percent": number, "gpu_percent": number "ram_percent": number } 
+ * Printed once per reading in --live mode, on a single line.
+ */
+std::string usage_to_json(const WmiManager& wm);
 
 #endif

@@ -34,6 +34,8 @@ private:
     double cpu_temp = 0.0;
     // Approximate CPU usage percentage.
     float cpu_usage_percent = 0.f;
+    // GPU
+    float gpu_usage_percent = 0.f;
     // Approximate RAM usage percentage.
     float ram_usage_percent = 0.f;
 
@@ -45,8 +47,9 @@ private:
     HRESULT initialize_com();
     HRESULT connect_wmi();
 
-    /** WMI perf / OS memory queries — separate from Win32_* static hardware enumeration. */
+    /** WMI perf / OS memory queries: separate from Win32_* static hardware enumeration. */
     HRESULT query_cpu_usage_percent_wmi();
+    HRESULT query_gpu_usage_percent_wmi();
     HRESULT query_ram_usage_percent_wmi();
 
 public:
@@ -71,6 +74,7 @@ public:
 
     float get_cpu_usage_percent() const;
     float get_ram_usage_percent() const;
+    float get_gpu_usage_percent() const;
 
     /** Updates cpu_usage_percent and ram_usage_percent (call after initialize()). For graphs, poll this on a timer. */
     HRESULT update_live_usage_metrics();
