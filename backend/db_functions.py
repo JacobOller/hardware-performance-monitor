@@ -1,7 +1,7 @@
 # Database functions for the backend of the application. These are used to directly interact with the database.
 # The functions are called by the API endpoints in the api.py file. These endpoints are then called by the frontend.
 
-from datetime import datetime
+from datetime import datetime, timedelta
 import sqlite3
 from auth import hash_password, verify_password
 
@@ -413,3 +413,45 @@ def db_log_usage(conn, username, device_name, cpu, gpu, ram):
         print(f"Failed to save usage: {e}")
         return False
     return True
+
+
+def db_read_usage_log(conn, username, device_name, minutes=5):
+    curr = conn.cursor()
+
+    curr.execute(
+        '''
+        SELECT Device_ID FROM Device
+        WHERE User_ID = (
+            SELECT User_ID FROM User
+            WHERE Username = ?
+        ) AND Device_Name = ?
+        ''', (username, device_name)
+    )
+    device = curr.fetchone()
+    if not device:
+        print("Device with provided name not found.")
+        return None
+    device_id = device[0]
+
+    cutoff = datetime.now() - timedelta(minutes=minutes)
+    cutoff_time = cutoff.strftime("%Y-%m-%d %H:%M:%S")
+    curr.execute(
+        '''
+        SELECT CPU_Usage, GPU_Usage, RAM_Usage, Time_Stamp
+        FROM Log
+        WHERE Device_ID = ? AND Time_Stamp >= ?
+        ORDER BY Time_Stamp
+        ''', (device_id, cutoff_time)
+    )
+    data = curr.fetchall() 
+
+    readings = []
+    for row in data:
+        readings.append({
+            "time_stamp": row["Time_Stamp"],
+            "cpu_percent": row["CPU_Usage"],
+            "gpu_percent": row["GPU_Usage"],
+            "ram_percent": row["RAM_Usage"]
+        })
+    return readings
+    

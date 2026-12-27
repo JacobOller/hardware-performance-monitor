@@ -11,6 +11,8 @@ app = Flask(__name__)
 # We use this to get the path of the database file. Its more consistent than a hardcoded path.
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 
+MIN_MINUTES = 1    # 1 minute
+MAX_MINUTES = 1440 # 24 hours
 
 def get_db_connection():
     db_path = _REPO_ROOT / "data" / "hardware_perf.db"
@@ -306,8 +308,8 @@ def log_usage():
     device_name = data.get("device_name")
     usage = data.get("usage") or {}
     cpu = usage.get("cpu_percent")
-    ram = usage.get("ram_percent")
     gpu = usage.get("gpu_percent")
+    ram = usage.get("ram_percent")
 
     if not username or not device_name or cpu is None or ram is None:
         return jsonify({"error": "username, device_name, and "
@@ -322,6 +324,33 @@ def log_usage():
     if not ok:
         return jsonify({"error": "Device not found"}), 404
     return jsonify({"message": "Usage saved"}), 201
+
+
+@app.get("/api/read-usage")
+def read_usage():
+    username = request.args.get("username")
+    device_name = request.args.get("device_name")
+    minutes = request.args.get("minutes", default=5, type=int)
+    
+
+    if not username or not device_name:
+        return jsonify({"error": "username and device_name are required."}
+                       ), 400
+    if (minutes < MIN_MINUTES) or (minutes > MAX_MINUTES):
+        return jsonify({"error": "minutes must be between 1 and 1440."}
+                       ), 400
+    
+    conn = get_db_connection()
+    try:
+        log_data = db.db_read_usage_log(conn, username, device_name, minutes)
+    finally:
+        conn.close()
+
+    if log_data is None:
+        return jsonify({"error": "Device not found"}), 404
+    else:
+        return jsonify(log_data)
+
 
 if __name__ == "__main__":
     app.run(port=5000, debug=True)
