@@ -15,6 +15,7 @@ const navLinks = [
   { to: '/device/update', label: 'Update Device Info' },
   { to: '/device/delete', label: 'Delete Device' },
   { to: '/goodbye', label: 'Exit' },
+  { to: '/device/usage', label: 'Usage Chart Display'}
 ]
 
 export default function Layout() {

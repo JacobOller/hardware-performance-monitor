@@ -21,6 +21,7 @@ import RegisterPage from './pages/RegisterPage.jsx'
 import UpdateDevicePage from './pages/UpdateDevicePage.jsx'
 import UpdateUserPage from './pages/UpdateUserPage.jsx'
 import WelcomePage from './pages/WelcomePage.jsx'
+import UsageChartPage from './pages/UsageChartPage.jsx'
 
 function HomeRedirect() {
   const { isAuthenticated } = useAuth()
@@ -49,6 +50,7 @@ function AppRoutes() {
           <Route path="device/read" element={<ReadDevicePage />} />
           <Route path="device/update" element={<UpdateDevicePage />} />
           <Route path="device/delete" element={<DeleteDevicePage />} />
+          <Route path="device/usage" element={<UsageChartPage />} />
         </Route>
       </Route>
       <Route path="*" element={<CatchAllRedirect />} />

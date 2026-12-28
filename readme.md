@@ -60,9 +60,9 @@ C++ client (--live) -> Python collector -> Flask API -> SQLite -> React charts
 - [x] Add `--live` mode to the C++ client
 - [x] Output live readings as JSON
 - [x] Add API routes to save usage data
-- [x] Add API routes to read usage data
+- [x] Add API routes to reaad usage data
 - [x] Write the Python collector
-- [ ] Show live CPU and RAM graphs in the frontend with Recharts
+- [ ] Show live CPU and RAM graphs in the frontend with Recharts:
     - [ ] Create frontend/src/pages/UsagePage.jsx
     - Add route in App.jsx
     - Add label to navlinks in Layout.jsx
@@ -72,10 +72,8 @@ C++ client (--live) -> Python collector -> Flask API -> SQLite -> React charts
 - [ ] Average readings older than 24 hours to keep the database small
 
 Later:
-
 - [ ] Add login sessions to the API, which currently trusts the username it is sent
 - [ ] Add an admin role that can view the whole database
-- [ ] Collect GPU usage
 
 ## Credits
 
