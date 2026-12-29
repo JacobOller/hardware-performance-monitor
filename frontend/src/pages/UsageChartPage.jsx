@@ -4,12 +4,12 @@ import { useState } from "react";
 import { useEffect } from "react";
 import { getJson, withQuery } from "../api/client.js";
 import { useAuth } from "../auth/useAuth.js";
-import { Line, XAxis, YAxis, CartesianGrid, LineChart, Legend, } from 'recharts';
+import { Area, XAxis, YAxis, CartesianGrid, AreaChart, Legend, } from 'recharts';
 
 export default function UsageChartPage() {
     const [deviceInput, setDeviceInput] = useState('')
     const [deviceName, setDeviceName] = useState('')
-    const [minutes, setMinutes] = useState(2)
+    const [minutes, setMinutes] = useState(1)
     const [readings, setReadings] = useState([])
     const [now, setNow] = useState(() => Date.now())
     const [error, setError] = useState(null)
@@ -36,7 +36,7 @@ export default function UsageChartPage() {
         }
 
         fetchUsage() // Initial fetch, right away
-        const id = setInterval(fetchUsage, 2000) // Fetch every 2 seconds
+        const id = setInterval(fetchUsage, 1000) // Fetch every 2 seconds
         return () => clearInterval(id)
     }, [username, deviceName, minutes])
 
@@ -65,27 +65,29 @@ export default function UsageChartPage() {
                 <button type="submit" className="counter">Show</button>
             </form>
 
-            <LineChart style={{ width: '100%', aspectRatio: 1.618, maxWidth: 600 }} responsive data={readings}>
+            <AreaChart style={{ width: '100%', aspectRatio: 1.618, maxWidth: 600 }} responsive data={readings}>
                 <CartesianGrid />
-                <Line
+                <Area
                     dataKey="cpu_percent"
                     dot={false}
                     isAnimationActive={false}
                 />
-                <XAxis 
+                <XAxis
+                    hide
                     type="number"
                     domain={[now - minutesToMilliSeconds(minutes), now]}
-                    tickFormatter={(ms) => new Date(ms).toLocaleTimeString()}
-                    dataKey="time" 
-
-                    
+                    dataKey="time"  
                 />
                 <YAxis domain={[0, 100]}/>
                 <Legend />
-            </LineChart>
+            </AreaChart>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', maxWidth: 600 }}>
+                <span>{minutes * 60} seconds</span>
+            </div>
 
             {error ? <p className="menu-message">{error}</p> : null}
-            <p className="menu-message">Readings: {readings.length}</p>
+            <p className="menu-message">CPU: {readings.at(-1)?.cpu_percent ?? '--'}%</p>
         </section>
     )
 }

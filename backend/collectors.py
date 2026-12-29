@@ -8,7 +8,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 EXE_PATH = REPO_ROOT / "build" / "Debug" / "final_project_jollerhe1.exe"
 
 # Flask API that saves them.
-API_BASE_URL = "http://localhost:5000"
+API_BASE_URL = "http://127.0.0.1:5000"
 LOG_USAGE_URL = f"{API_BASE_URL}/api/log-usage"
 REQUEST_TIMEOUT_SECONDS = 5
 

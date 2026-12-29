@@ -13,7 +13,7 @@ using std::cout, std::endl;
 
 
 constexpr std::size_t num_data_types = 11; // Number of items in the retrievals array
-constexpr DWORD live_interval_ms = 2000; // Sleep time for live_interval in ms
+constexpr DWORD live_interval_ms = 1000; // Sleep time for live_interval in ms
 
 int main(int argc, char* argv[]) {
     WmiManager wm;
@@ -35,6 +35,7 @@ int main(int argc, char* argv[]) {
     };
     
     while (live) {
+        ULONGLONG initial_time = GetTickCount64();
         // update usage, check hr, print the usage JSON, sleep 2 seconds
         hr = wm.update_live_usage_metrics();
         if (FAILED(hr)) {
@@ -42,7 +43,13 @@ int main(int argc, char* argv[]) {
              << std::system_category().message(hr) << std::endl;
         }
         cout << usage_to_json(wm) << endl;
-        Sleep(live_interval_ms);
+
+        // Calculate the time to sleep to keep it consistent
+        ULONGLONG final_time = GetTickCount64();
+        ULONGLONG total_time = final_time - initial_time;
+        if (total_time < live_interval_ms) {
+            Sleep(live_interval_ms - total_time);
+        }
     }
 
     // Query each property; WmiManager stores the results for the getters used below.
