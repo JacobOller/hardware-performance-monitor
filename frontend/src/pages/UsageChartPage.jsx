@@ -4,11 +4,12 @@ import { useState } from "react";
 import { useEffect } from "react";
 import { getJson, withQuery } from "../api/client.js";
 import { useAuth } from "../auth/useAuth.js";
+import { Line, XAxis, YAxis, CartesianGrid, LineChart, Legend, } from 'recharts';
 
 export default function UsageChartPage() {
     const [deviceInput, setDeviceInput] = useState('')
     const [deviceName, setDeviceName] = useState('')
-    const [minutes, setMinutes] = useState(5)
+    const [minutes, setMinutes] = useState(2)
     const [readings, setReadings] = useState([])
     const [now, setNow] = useState(() => Date.now())
     const [error, setError] = useState(null)
@@ -45,6 +46,9 @@ export default function UsageChartPage() {
         setDeviceName(deviceInput.trim())
     }
 
+    function minutesToMilliSeconds(minutes) {
+        return (minutes * 60 * 1000)
+    }
     return (
         <section className="menu-screen">
             <h2>Usage Chart Display</h2>
@@ -60,6 +64,25 @@ export default function UsageChartPage() {
                 </div>
                 <button type="submit" className="counter">Show</button>
             </form>
+
+            <LineChart style={{ width: '100%', aspectRatio: 1.618, maxWidth: 600 }} responsive data={readings}>
+                <CartesianGrid />
+                <Line
+                    dataKey="cpu_percent"
+                    dot={false}
+                    isAnimationActive={false}
+                />
+                <XAxis 
+                    type="number"
+                    domain={[now - minutesToMilliSeconds(minutes), now]}
+                    tickFormatter={(ms) => new Date(ms).toLocaleTimeString()}
+                    dataKey="time" 
+
+                    
+                />
+                <YAxis domain={[0, 100]}/>
+                <Legend />
+            </LineChart>
 
             {error ? <p className="menu-message">{error}</p> : null}
             <p className="menu-message">Readings: {readings.length}</p>
